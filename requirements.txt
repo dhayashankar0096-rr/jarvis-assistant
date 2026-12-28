@@ -1,0 +1,11 @@
+google-genai>=3.0.0
+ollama>=0.6.0
+python-dotenv>=1.0.0
+psutil>=7.0.0
+SpeechRecognition>=3.10.0
+edge-tts>=7.0.0
+pyttsx3>=2.90
+PyAudio>=0.2.14
+pyautogui>=0.9.54
+pywebview>=6.0.0
+ddgs>=9.0.0

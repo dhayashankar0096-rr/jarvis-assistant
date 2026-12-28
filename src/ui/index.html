@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Neural Interface</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-state="standby">
+  <!-- Volumetric atmospheric background -->
+  <div class="hud-backdrop" aria-hidden="true">
+    <div class="bg-nebula"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-scanlines"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <div class="hud-shell">
+    <!-- Top command bar -->
+    <header class="hud-topbar">
+      <div class="brand-group pywebview-drag-region">
+        <div class="brand-hex" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="30" height="30">
+            <defs>
+              <linearGradient id="hexRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7ef2ff" />
+                <stop offset="50%" stop-color="#38d8ff" />
+                <stop offset="100%" stop-color="#ffbf47" />
+              </linearGradient>
+            </defs>
+            <polygon points="20,2 35,11 35,29 20,38 5,29 5,11" fill="rgba(10,36,58,0.55)" stroke="url(#hexRim)" stroke-width="1.5" />
+            <polygon points="20,9 29,14.5 29,25.5 20,31 11,25.5 11,14.5" fill="rgba(255,191,71,0.1)" stroke="#ffbf47" stroke-width="1.1" />
+            <circle cx="20" cy="20" r="3.4" class="hex-core" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">J.A.R.V.I.S.</div>
+          <div class="brand-sub">STARK INDUSTRIES · MK VII.2</div>
+        </div>
+      </div>
+
+      <div class="topbar-center pywebview-drag-region">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusBadge">STANDBY</span>
+        </div>
+        <div class="telemetry-mini">
+          <span class="mini-label">LINK</span>
+          <span class="mini-val" id="clockReadout">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn provider local" id="providerToggleBtn" title="Switch between unlimited local Ollama and cloud Gemini">
+          <span class="btn-dot"></span>
+          <span id="providerToggleLabel">OLLAMA</span>
+        </button>
+        <button class="icon-btn auto active" id="autoToggleBtn" title="Auto Mode runs tasks without y/n prompts (destructive actions still ask)">
+          <span class="btn-dot"></span>
+          <span id="autoToggleLabel">AUTO: ON</span>
+        </button>
+        <button class="icon-btn active" id="voiceToggleBtn" title="Toggle Jarvis Voice Output">
+          <span class="btn-dot"></span>
+          <span id="voiceToggleLabel">VOICE ON</span>
+        </button>
+        <button class="icon-btn" id="clearBtn" title="Clear Conversation History">CLEAR</button>
+        <button class="win-btn" id="minBtn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" width="11" height="11"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button class="win-btn close" id="closeBtn" title="Close Window (Background hotkey stays active)" aria-label="Close">
+          <svg viewBox="0 0 12 12" width="11" height="11"><line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1.5"/><line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-column tactical HUD -->
+    <main class="hud-grid">
+      <!-- Left Telemetry Wing -->
+      <aside class="hud-panel telemetry-panel">
+        <div class="panel-header">
+          <span class="panel-tag">SYS-01</span>
+          <span class="panel-title">LIVE TELEMETRY</span>
+          <span class="live-dot" title="Streaming live hardware telemetry"></span>
+        </div>
+
+        <div class="gauge-grid">
+          <div class="gauge-card">
+            <svg viewBox="0 0 100 100" class="arc-gauge">
+              <circle cx="50" cy="50" r="41" class="gauge-outer-ring" stroke-dasharray="2 5" />
+              <circle cx="50" cy="50" r="35" class="gauge-track" />
+              <circle cx="50" cy="50" r="35" class="gauge-fill" id="cpuArc" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="cpuVal">--%</span>
+              <span class="gauge-label">CPU</span>
+            </div>
+          </div>
+
+          <div class="gauge-card">
+            <svg viewBox="0 0 100 100" class="arc-gauge">
+              <circle cx="50" cy="50" r="41" class="gauge-outer-ring" stroke-dasharray="2 5" />
+              <circle cx="50" cy="50" r="35" class="gauge-track" />
+              <circle cx="50" cy="50" r="35" class="gauge-fill gold" id="ramArc" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="ramVal">--%</span>
+              <span class="gauge-label">RAM</span>
+            </div>
+          </div>
+
+          <div class="gauge-card">
+            <svg viewBox="0 0 100 100" class="arc-gauge">
+              <circle cx="50" cy="50" r="41" class="gauge-outer-ring" stroke-dasharray="2 5" />
+              <circle cx="50" cy="50" r="35" class="gauge-track" />
+              <circle cx="50" cy="50" r="35" class="gauge-fill" id="diskArc" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="diskVal">--%</span>
+              <span class="gauge-label">DISK</span>
+            </div>
+          </div>
+
+          <div class="gauge-card">
+            <svg viewBox="0 0 100 100" class="arc-gauge">
+              <circle cx="50" cy="50" r="41" class="gauge-outer-ring" stroke-dasharray="2 5" />
+              <circle cx="50" cy="50" r="35" class="gauge-track" />
+              <circle cx="50" cy="50" r="35" class="gauge-fill emerald" id="batArc" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="batVal">--%</span>
+              <span class="gauge-label" id="batLabel">PWR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="spark-section">
+          <div class="section-meta">
+            <span>CPU &amp; NET I/O</span>
+            <span id="cpuCoresLabel">-- CORES</span>
+          </div>
+          <canvas id="cpuSparkCanvas" width="236" height="58"></canvas>
+          <div class="net-row">
+            <span class="net-down" id="netDownVal">↓ 0.0 KB/s</span>
+            <span class="net-up" id="netUpVal">↑ 0.0 KB/s</span>
+          </div>
+        </div>
+
+        <div class="metrics-rows">
+          <div class="metric-row">
+            <span class="m-key">MEMORY</span>
+            <span class="m-val" id="ramDetail">-- / -- GB</span>
+          </div>
+          <div class="metric-row">
+            <span class="m-key">C: FREE</span>
+            <span class="m-val" id="diskDetail">-- GB</span>
+          </div>
+          <div class="metric-row">
+            <span class="m-key">TARGET</span>
+            <span class="m-val target-val" id="targetWindowVal">DESKTOP</span>
+          </div>
+          <div class="metric-row">
+            <span class="m-key">UPTIME</span>
+            <span class="m-val" id="uptimeVal">--:--:--</span>
+          </div>
+        </div>
+
+        <div class="panel-header sub-header">
+          <span class="panel-tag">MOD-09</span>
+          <span class="panel-title">PROTOCOLS</span>
+        </div>
+
+        <div class="protocol-grid" id="protocolGrid">
+          <div class="proto-chip" data-tool="web_search"><span class="p-led"></span>WEB TREND</div>
+          <div class="proto-chip" data-tool="play_spotify"><span class="p-led"></span>SPOTIFY</div>
+          <div class="proto-chip" data-tool="open_app_and_search"><span class="p-led"></span>FAST SRCH</div>
+          <div class="proto-chip" data-tool="open_chat_and_send"><span class="p-led"></span>FAST CHAT</div>
+          <div class="proto-chip" data-tool="get_system_info"><span class="p-led"></span>SYS INFO</div>
+          <div class="proto-chip" data-tool="open_website_or_app"><span class="p-led"></span>APP OPEN</div>
+          <div class="proto-chip" data-tool="write_file"><span class="p-led"></span>WRITE I/O</div>
+          <div class="proto-chip" data-tool="type_text"><span class="p-led"></span>TYPE TEXT</div>
+          <div class="proto-chip wide" data-tool="run_shell_command"><span class="p-led"></span>SHELL ENGINE</div>
+        </div>
+
+        <div class="core-meta">
+          <div class="meta-line"><span>CORE</span><span id="modelLabel">GEMINI</span></div>
+          <div class="meta-line"><span>SUMMON</span><span class="accent-gold">CTRL + ALT + J</span></div>
+        </div>
+      </aside>
+
+      <!-- Center Holographic J.A.R.V.I.S. Neural Core Stage -->
+      <section class="core-stage" id="coreStage">
+        <div class="stage-corner tl"><span>COR-01 // HOLO</span></div>
+        <div class="stage-corner tr"><span id="secModeCorner">AUTO · DIRECT</span></div>
+        <div class="stage-corner bl"><span id="dateReadout">----.--.--</span></div>
+        <div class="stage-corner br"><span id="batTimeCorner">POWER · NOMINAL</span></div>
+
+        <div class="reactor-perspective" id="reactorPerspective">
+          <div class="reactor-wrapper" id="reactorWrapper">
+            <!-- Precision SVG holographic lens rings -->
+            <svg class="hud-rings" viewBox="0 0 500 500" aria-hidden="true">
+              <defs>
+                <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--core-rgb)" stop-opacity="0.38" />
+                  <stop offset="46%" stop-color="var(--core-secondary)" stop-opacity="0.12" />
+                  <stop offset="76%" stop-color="var(--core-rgb)" stop-opacity="0.04" />
+                  <stop offset="100%" stop-color="var(--core-rgb)" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <circle cx="250" cy="250" r="236" fill="url(#coreHalo)" />
+
+              <!-- Outer calibrated dial & vernier ticks -->
+              <g id="compassTicks"></g>
+              <text x="250" y="18" class="compass-num">000</text>
+              <text x="415" y="84" class="compass-num dim">045</text>
+              <text x="482" y="254" class="compass-num">090</text>
+              <text x="415" y="424" class="compass-num dim">135</text>
+              <text x="250" y="492" class="compass-num">180</text>
+              <text x="85" y="424" class="compass-num dim">225</text>
+              <text x="18" y="254" class="compass-num">270</text>
+              <text x="85" y="84" class="compass-num dim">315</text>
+
+              <!-- Outer rotating glass bevel ring -->
+              <g class="spin-slow">
+                <circle cx="250" cy="250" r="212" class="ring-thin" stroke-dasharray="110 26 42 26 140 40" />
+                <circle cx="250" cy="250" r="203" class="ring-accent" stroke-dasharray="4 12" />
+              </g>
+
+              <!-- Counter-rotating heavy Stark reactor segments -->
+              <g class="spin-rev">
+                <circle cx="250" cy="250" r="184" class="ring-arc-heavy" stroke-dasharray="160 66 92 140" />
+                <circle cx="250" cy="250" r="172" class="ring-hairline" stroke-dasharray="28 9 6 9" />
+              </g>
+
+              <!-- Inner golden precision iris -->
+              <g class="spin-fast">
+                <circle cx="250" cy="250" r="144" class="ring-iris" stroke-dasharray="56 18 14 18" />
+                <circle cx="250" cy="250" r="136" class="ring-inner-fine" stroke-dasharray="10 14" />
+              </g>
+
+              <!-- Target crosshair brackets -->
+              <line x1="28" y1="250" x2="64" y2="250" class="reticle-line" />
+              <line x1="436" y1="250" x2="472" y2="250" class="reticle-line" />
+              <line x1="250" y1="28" x2="250" y2="64" class="reticle-line" />
+              <line x1="250" y1="436" x2="250" y2="472" class="reticle-line" />
+            </svg>
+
+            <!-- Volumetric 3D Neural Sphere + Plasma Filaments + Waveform Canvas -->
+            <canvas id="jarvisCoreCanvas"></canvas>
+
+            <!-- Crisp Holographic Center Label -->
+            <div class="core-caption" id="coreCaption">
+              <span class="core-caption-main" id="coreStateLabel">ONLINE</span>
+              <span class="core-caption-sub" id="coreStateSub">AWAITING DIRECTIVE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Execution Timeline Strip -->
+        <div class="activity-strip" id="activityStrip">
+          <span class="activity-led"></span>
+          <span class="activity-phase" id="activityPhase">IDLE</span>
+          <span class="activity-sep">//</span>
+          <span class="activity-detail" id="activityDetail">All protocols nominal. Ready for autonomous execution.</span>
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div class="quick-actions">
+          <button class="quick-chip" data-prompt="Ippo trend la irukka Instagram Reels pathi pesu">IG TRENDS</button>
+          <button class="quick-chip" data-prompt="What's my system info?">SYS STATUS</button>
+          <button class="quick-chip" data-prompt="Spotify open panni trending Tamil songs podu">SPOTIFY</button>
+          <button class="quick-chip" data-prompt="Open WhatsApp">WHATSAPP</button>
+          <button class="quick-chip" data-prompt="Open Chrome">CHROME</button>
+        </div>
+      </section>
+
+      <!-- Right Neural Transcript Wing -->
+      <aside class="hud-panel comms-panel">
+        <div class="panel-header">
+          <span class="panel-tag">COM-02</span>
+          <span class="panel-title">NEURAL TRANSCRIPT</span>
+          <span class="panel-counter" id="turnCounter">00</span>
+        </div>
+
+        <div class="chat-feed" id="chatFeed">
+          <div class="welcome-card" id="welcomeCard">
+            <div class="welcome-kicker">TANGLISH COMPANION READY</div>
+            <div class="welcome-line">Vanakkam bro! Sollunga, enna help pannanum? Chrome open pannanumaa, notes save pannanumaa, illa summa chat panna venuma — naan ready-aa irukken!</div>
+            <div class="welcome-hint">Press <strong>MIC</strong> (or <strong>Ctrl+Space</strong>) — pause ~2.6s vittaa dhaan mudikkum. Switch <strong>OLLAMA / GEMINI</strong> anytime.</div>
+          </div>
+        </div>
+
+        <div class="status-bar" id="statusToast"></div>
+      </aside>
+    </main>
+
+    <!-- Bottom Command Dock -->
+    <footer class="hud-dock">
+      <button class="mic-btn" id="micBtn" title="Click or press Ctrl+Space to speak">
+        <span class="mic-pulse"></span>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+          <path d="M5 11a7 7 0 0 0 14 0"></path>
+          <line x1="12" y1="18" x2="12" y2="21"></line>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+        </svg>
+      </button>
+
+      <div class="input-frame">
+        <span class="input-prefix">&gt;_</span>
+        <input
+          type="text"
+          id="commandInput"
+          placeholder="Assign a task or speak via microphone..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="input-hint">CTRL+SPACE · MIC</span>
+      </div>
+
+      <button class="stop-btn hidden" id="stopBtn" title="Stop running task (Esc)">
+        <span>STOP</span>
+      </button>
+
+      <button class="send-btn" id="sendBtn" title="Send directive">
+        <span>EXECUTE</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Safety Modal (only triggered for destructive actions in Auto Mode, or all gated actions in Safe Mode) -->
+  <div class="auth-overlay hidden" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="auth-beacon"></span>
+        <span id="authTitle">AUTHORIZATION REQUIRED</span>
+      </div>
+      <div class="auth-subtitle" id="authSubtitle">High-risk action requires explicit confirmation:</div>
+      <pre class="auth-detail" id="authDetail"></pre>
+      <div class="auth-actions">
+        <button class="auth-btn deny" id="authDenyBtn">DENY [N]</button>
+        <button class="auth-btn allow" id="authAllowBtn">AUTHORIZE [Y]</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
